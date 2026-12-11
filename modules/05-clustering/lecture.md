@@ -1,6 +1,14 @@
 # Module 4 — Choosing pairs by clustering
 
-The distance method pairs stocks whose prices stayed close. Two things follow, and both are awkward. Stocks that move together but have drifted apart never get picked, and low-volatility stocks that simply never separate get picked even when they share no business. This module is the only machine learning on the main path, and it is unsupervised: cluster the stocks by their returns, form pairs inside the clusters, and compare those pairs with the distance-method pairs on the same universe. Clustering finds different pairs. On this data it does not, by itself, make a better backtest.
+This is Module 4. The folder is `modules/05-clustering` because Module 1 fills two folders, so from Module 2 on the folder number is one ahead of the module number.
+
+**The question.** Module 3 pairs stocks whose prices stayed close. Two awkward things follow. Stocks that move together but have drifted apart never get picked, and low-volatility stocks that simply never separate get picked even when they share no business. This module asks whether grouping stocks by how their returns move, and then pairing inside those groups, finds the pairs the distance method misses.
+
+**What happens below.** Plant three groups whose membership is known, and check that the method recovers them. Then run the same idea on 100 large US stocks: principal components, k-means, and a tree. Then trade the clustered pairs and the distance-method pairs with the same rule. Clustering finds different pairs. On this data it does not, by itself, make a better backtest.
+
+This is the only machine learning on the main path, and it is unsupervised. The groups are found from the returns. Sector labels are used afterwards, as a check, and are not given to the fit.
+
+A **stock** is a share in a company, named in the tables by its **ticker** (WFC is Wells Fargo). A **return** is the percentage change in the price from one close to the next. A **pair** is one stock bought and another sold, so the bet is on the gap between them.
 
 Notebook: [`notebook.ipynb`](notebook.ipynb). Code: [`statarb/selection.py`](../../src/statarb/selection.py).
 
@@ -9,27 +17,55 @@ Notebook: [`notebook.ipynb`](notebook.ipynb). Code: [`statarb/selection.py`](../
 
 ## Step 1. Recover groups you planted
 
-Simulate three groups of four stocks. Each stock's return is its group's factor plus a little noise, so returns are highly correlated inside a group and uncorrelated across groups. The second half of each group also has a daily drift: the returns still share the factor, but the prices walk away.
+Market data comes later. The first check plants the groups, so the right answer is known. If the method cannot find groups we put there, it is not ready for real stocks.
+
+**The shape of the returns.** Three groups of four stocks, observed for 400 trading days. The returns are one table of shape $400 \times 12$. Each row is a day, an observation. Each column is a stock, a variable. The columns are named `g0s0` through `g2s3`: group 0 is `g0s0`, `g0s1`, `g0s2` and `g0s3`, and the other two groups are named the same way.
+
+Each group has one shared daily shock, a planted factor, drawn independently of the other groups. A stock's return is its group's factor plus a little noise of its own. Returns are highly correlated inside a group and uncorrelated across groups, because the factors do not move together.
+
+The second half of each group also gets a constant drift of 0.15 percentage points a day. In group 0 that is `g0s2` and `g0s3`. `g0s0` and `g0s1` have no drift. The drifted stocks still share the factor, so their day-to-day returns stay correlated with the others. Their prices walk away, because a constant extra return compounds. Price distance and return correlation are about to disagree, and that disagreement is the point.
+
+**Why three components, when a group has four stocks.** A **principal component** is a direction through the 12 stock-columns that captures as much variance as possible, and is orthogonal to the components already taken. There are three planted factors, one per group. The four stocks in a group are noisy copies of that one factor, so they do not each need a component. Before the components are computed, each column is **standardised**: subtract that stock's mean return and divide by its standard deviation. A constant drift is part of the mean, so standardising takes it out of the covariance. The drift does not become a fourth factor. What remains after the three factors is leftover idiosyncratic noise, and that is what a fourth component would pick up. On this draw the first three components hold 95.5% of the variance.
 
 ```python
-pca_features(returns, n_components=3)
+pca_features(returns, n_components=3)  # src/statarb/selection.py
+```
+
+**Embeddings are not the scores.** `pca_features` returns both, and they have different shapes.
+
+- The **embeddings** are the loadings: each stock's coordinates on the three components. The table is $12 \times 3$, stocks by components. k-means clusters these rows. Two stocks with similar loadings move with the same factors, so they fall in the same cluster.
+- The **scores** are the factor time series: the value of each component on each day. The table is $400 \times 3$, days by components.
+
+Write $Z$ for the $400 \times 12$ table of standardised returns, $S$ for the scores and $E$ for the embeddings. Then
+
+```math
+Z \approx S E^{\top},
+```
+
+which is $(400 \times 3)$ times $(3 \times 12)$. The product is approximate because the components after the third, the noise, were left out. The sign of a component is arbitrary: flipping a column of $E$ and the matching column of $S$ leaves $Z$ unchanged. k-means never sees $S$. It clusters the rows of $E$.
+
+```python
 kmeans_clusters(embeddings, k=3)
 hierarchical_clusters(returns, n_clusters=3)
 ```
 
-On this draw the first three principal components hold 95% of the variance, and both clusterings recover the three groups exactly (adjusted Rand index 1; the index is 1 when two groupings match and 0 when they match no better than chance).
+Both recover the three planted groups exactly. The **adjusted Rand index** is 1 when two groupings match and 0 when they match no better than chance.
 
-Inside one group, the two stocks with no relative drift have return correlation 0.94 and a price distance (SSD) of 2.0. The drifted stock has the same correlation, 0.94, and an SSD of 23. `select_pairs` returns a no-drift pair. `candidate_pairs` keeps the drifted one too, because it only looks inside the cluster and ranks by correlation.
+Inside group 0, `g0s0` and `g0s1` (no drift) have return correlation 0.94 and a price distance of 2.0. The distance is the **SSD**, the sum of squared gaps between the two normalised price series (each price divided by its first price, so both start at 1). `g0s0` and `g0s2` (one of them drifted) have the same correlation, 0.94, and an SSD of 23. The distance method's `select_pairs` returns a no-drift pair. `candidate_pairs` keeps a drifted pair too, because it only looks inside the cluster and ranks by correlation.
+
+**Why the group 0 plot has three lines.** The group has four stocks. `g0s0` and `g0s1` have no drift. `g0s2` and `g0s3` have the drift. The figure draws `g0s0`, `g0s1` and `g0s2` only. `g0s3` is in the $400 \times 12$ table, in the principal components, and in the clustering. It is left out of the picture so the drifted price and the two prices that stay together can be compared without a fourth line on top of `g0s2`.
 
 ![Simulated group: two stocks stay together while a third shares their returns but drifts away](figures/synthetic-groups.png)
 
-**Figure 1.** Left: normalised prices of three stocks that share a factor. The two with no relative drift (blue; one dashed) stay together; the drifted stock (red) separates. Right: daily returns of the drifted pair, correlation 0.94.
+**Figure 1.** Left: normalised prices for three of the four stocks in group 0. `g0s0` and `g0s1` (blue; one dashed) have no drift and stay together. `g0s2` (red) shares their factor and drifts away. `g0s3` has the same drift as `g0s2` and is omitted from the picture. Right: daily returns of `g0s0` against `g0s2`, correlation 0.94.
 
-**What it means:** SSD measures whether prices stayed close. Correlation measures whether returns moved together. A drift breaks the first and not the second, so the two methods disagree, and here the returns are the ones that carry the group.
+**What it means:** SSD measures whether prices stayed close. Correlation measures whether returns moved together. A drift breaks the first and not the second, so the two methods disagree. The returns are what carry the group, which is why the clustering is done on them.
 
 ## Step 2. PCA on a real universe
 
-U2 is the 100 large caps, adjusted closes from 2016-01-04 to 2025-12-31. Standardise each stock's returns (subtract the mean, divide by the standard deviation), then take principal components. Dates are the observations and stocks are the variables, so each component is a common factor and a stock's coordinates are its **loadings** on those factors.
+The simulation had three factors because we planted three. Real returns do not come labelled with the number of factors. This step runs the same principal components on a real universe and reads what the first ones are.
+
+U2 is the 100 large caps, adjusted closes from 2016-01-04 to 2025-12-31. Standardise each stock's returns, then take principal components. As in the simulation, dates are the observations and stocks are the variables: the embeddings are stocks by components, and the scores are days by components. A stock's coordinates on the components are its **loadings**. Column by column, standardising is
 
 ```math
 z_{t,i} = \frac{r_{t,i} - \bar{r_i}}{s_i} .
@@ -61,6 +97,8 @@ Every one of the 100 loadings on PC1 is positive. Average loadings on the next t
 > k-means below is run on PC2 to PC10, leaving PC1 out, so the clusters are built from the sector components rather than from the market. Including PC1 gives the same groups here, precisely because those loadings are so alike.
 
 ## Step 3. k-means, a tree, and the sectors
+
+Components are not yet groups of stocks. This step turns the loadings into clusters, and compares the clusters with the sector labels. The labels are a check. They are not an input.
 
 **k-means** splits the stocks into $k$ groups by putting each stock nearer to its own group's centre than to the others. It needs $k$ in advance. The **silhouette** of a stock is how much closer it is to its own cluster than to the next nearest one; the average over stocks is the score used to pick $k$.
 
@@ -99,7 +137,7 @@ Raw correlations are all positive, because every stock loads on PC1. Average lin
 
 ## Step 4. Pairs the distance method never ranks
 
-Over the whole decade there are 4,950 pairs. The closest in normalised price, and two that clustering cares about:
+A cluster is not yet a pair. This step takes the decade of U2 prices and asks which pairs each method would actually propose. Over the whole decade there are 4,950 pairs. The closest in normalised price, and two that clustering cares about:
 
 | rank by SSD | pair | correlation | what they are |
 |---|---|---|---|
@@ -232,6 +270,8 @@ It changed which pairs were traded: 9% overlap with the SSD list, 96% same-secto
 |---|---|
 | Principal component | A direction in the data that captures as much variance as possible, orthogonal to the earlier ones |
 | Loading | A stock's coordinate on a principal component |
+| Embeddings | The loadings arranged as stocks by components. k-means clusters the rows |
+| Scores | The component time series, days by components. Standardised returns are approximately scores times embeddings transposed |
 | Scree plot | Variance explained, component by component |
 | k-means | Partition into $k$ clusters, each point nearer its own centre than the others |
 | Silhouette | How much closer a point is to its own cluster than to the next; used to choose $k$ |

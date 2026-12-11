@@ -79,10 +79,10 @@ SECTOR_COLOURS = dict(
 # %% [markdown]
 # ## 1. Simulate first
 #
-# Three groups, four stocks each. Every stock in a group is driven by that group's factor plus
-# a little idiosyncratic noise, so the returns are highly correlated inside a group and
-# uncorrelated across groups. The second half of each group also has a daily drift: the
-# returns still share the factor, but the prices walk away from the first half.
+# Plant the groups first, so the right answer is known. Three groups of four stocks, 400
+# trading days. The next cell builds the returns and runs the clustering. The notes under it,
+# before the plot, say what the shapes are and why the plot draws three lines for a group of
+# four.
 
 # %%
 rng = np.random.default_rng(0)
@@ -122,6 +122,62 @@ print(
 )
 print("closest pair:", tuple(distance.select_pairs(sim_prices, n=1).iloc[0][["a", "b"]]))
 
+# %% [markdown]
+# **The shape of the returns.** `sim_returns` is $400 \times 12$. Each row is a day, an
+# observation. Each column is a stock, a variable. The columns are `g0s0` through `g2s3`.
+# Group 0 is `g0s0`, `g0s1`, `g0s2` and `g0s3`.
+#
+# Each group has one shared daily shock, a planted factor. A stock's return is that factor
+# plus a little noise of its own, so returns are highly correlated inside a group and
+# uncorrelated across groups. The second half of each group also has a constant drift of 0.15
+# percentage points a day. In group 0 that is `g0s2` and `g0s3`. `g0s0` and `g0s1` have no
+# drift. The drifted stocks still share the factor, so their returns stay correlated with the
+# others. Their prices walk away, because a constant extra return compounds.
+#
+# **Why three components, when a group has four stocks.** A principal component is a direction
+# through the 12 stock-columns that captures as much variance as possible, orthogonal to the
+# components already taken. There are three planted factors, one per group. The four stocks in
+# a group are noisy copies of that one factor, so they do not each need a component.
+# `pca_features` in `src/statarb/selection.py` standardises each column first: subtract the
+# mean, divide by the standard deviation. A constant drift is part of the mean, so
+# standardising removes it from the covariance and it does not become a fourth factor. A fourth
+# component would be leftover idiosyncratic noise. On this draw the first three hold 95.5% of
+# the variance (the print above says 0.955).
+#
+# **Embeddings are not the scores.** `pca_features(sim_returns, n_components=3)` returns both.
+#
+# - **embeddings** are the loadings: each stock's coordinates on the three components. Shape
+#   $12 \times 3$, stocks by components. `kmeans_clusters` is called on
+#   `features.embeddings`, so it clusters these rows. Two stocks with similar loadings move
+#   with the same factors.
+# - **scores** are the factor time series: the value of each component on each day. Shape
+#   $400 \times 3$, days by components. k-means never sees them.
+#
+# If $Z$ is the $400 \times 12$ table of standardised returns, $S$ the scores and $E$ the
+# embeddings, then
+#
+# ```math
+# Z \approx S E^{\top},
+# ```
+#
+# which is $(400 \times 3)$ times $(3 \times 12)$. The product is approximate because the noise
+# components after the third were left out. The sign of a component is arbitrary: flipping a
+# column of $E$ and the matching column of $S$ leaves $Z$ unchanged.
+#
+# Both clusterings recover the three planted groups exactly (adjusted Rand index 1: the index
+# is 1 when two groupings match and 0 when they match no better than chance). Inside group 0,
+# `g0s0` and `g0s1` (no drift) have return correlation 0.94 and an SSD of 2.0. The SSD is the
+# sum of squared gaps between two normalised price series. `g0s0` and `g0s2` (drift) have the
+# same correlation, 0.94, and an SSD of 23. `select_pairs` returns a no-drift pair.
+# `candidate_pairs` keeps a drifted pair too, because it only looks inside the cluster and
+# ranks by correlation.
+#
+# **Why the group 0 plot has three lines.** The group has four stocks. `g0s0` and `g0s1` have
+# no drift. `g0s2` and `g0s3` have the drift. The figure draws `g0s0`, `g0s1` and `g0s2` only.
+# `g0s3` is in `sim_returns`, in the principal components, and in the clustering. It is omitted
+# from the picture so the drifted price and the two prices that stay together can be compared
+# without a fourth line on top of `g0s2`.
+
 # %%
 fig, axes = plt.subplots(1, 2, figsize=(10, 4))
 norm = distance.normalise(sim_prices)
@@ -140,10 +196,12 @@ save(fig, "synthetic-groups.png")
 
 # %% [markdown]
 # **What it means:** g0s0 and g0s1 (both blue) stay on top of each other; g0s2 (red) shares the
-# factor but drifts away, so its price distance is several times larger. `select_pairs` returns
-# the close pair. Clustering on the returns puts all four stocks in one group, so
-# `candidate_pairs` keeps the drifted pair too. Both clusterings recover the three groups
-# exactly (adjusted Rand index 1).
+# factor but drifts away, so its price distance is several times larger. g0s3 has the same
+# drift as g0s2. It is in the data and in the clustering, and it is omitted from the picture.
+# `select_pairs` returns the close pair. Clustering on the returns puts all four stocks in one
+# group, so `candidate_pairs` keeps the drifted pair too. SSD measures whether prices stayed
+# close. Correlation measures whether returns moved together. A drift breaks the first and not
+# the second.
 
 # %% [markdown]
 # ## 2. Real returns: PCA
