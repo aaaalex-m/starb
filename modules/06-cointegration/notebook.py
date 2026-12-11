@@ -15,17 +15,20 @@
 # %% [markdown]
 # # Module 5: Cointegration and the Ornstein–Uhlenbeck half-life
 #
+# This notebook is Module 5. The folder is `06-cointegration` because Module 1 spans two
+# folders, so folder numbers run one ahead of module numbers from Module 2 on.
+#
 # Correlation says two prices moved together. Cointegration says a combination of them is
 # pulled back to a fixed level. This module estimates that combination (the hedge ratio),
 # tests it with the right critical values, and reads a half-life off the residual so the
 # trading rule knows how long to wait.
 #
-# 1. Simulate a cointegrated pair and recover the hedge ratio
-# 2. The critical-value trap: ordinary ADF on a fitted residual
-# 3. Classic pairs across sub-periods, and a sector scan
-# 4. Fit an Ornstein–Uhlenbeck process and its half-life
-# 5. Trade the spread with a z-score, a stop and a time stop
-# 6. Exercises
+# - **Step 1.** Simulate a cointegrated pair and recover the hedge ratio
+# - **Step 2.** The critical-value trap: ordinary ADF on a fitted residual
+# - **Step 3.** Classic pairs across sub-periods, and a sector scan
+# - **Step 4.** Fit an Ornstein–Uhlenbeck process and its half-life
+# - **Step 5.** Trade the spread with a z-score, a stop and a time stop
+# - **Step 6.** Exercises
 #
 # Lecture notes: [`lecture.md`](lecture.md). New code: `statarb.coint`, `statarb.ou`.
 
@@ -66,7 +69,7 @@ def performance(daily: pd.Series) -> pd.Series:
 
 
 # %% [markdown]
-# ## 1. Simulate a cointegrated pair
+# ## Step 1. Simulate a cointegrated pair
 #
 # $x$ is a random walk. The spread $u$ is a stationary AR(1). $y = \alpha + \beta x + u$, so
 # $y - \beta x$ is stationary even though neither price is. An impostor shares the trend of $x$
@@ -111,7 +114,7 @@ save(fig, "cointegrated-spread.png")
 # is rejected as a unit root easily.
 
 # %% [markdown]
-# ## 2. The critical-value trap
+# ## Step 2. The critical-value trap
 #
 # Estimate $\beta$ by regression, then test the residual for a unit root. Ordinary ADF
 # critical values are for a series you observed. A fitted residual was chosen to look as
@@ -157,7 +160,7 @@ save(fig, "critical-value-trap.png")
 # a test of this sample: a pair can pass it in one window and fail in the next.
 
 # %% [markdown]
-# ## 3. Classic pairs, then a whole sector
+# ## Step 3. Classic pairs, then a whole sector
 #
 # The regression is $y$ on $x$ with $x$ the alphabetically earlier ticker, on log prices, so
 # $\beta$ is an elasticity: a 1% move in $x$ is hedged with $\beta$ percent of $y$. Engle–Granger
@@ -230,7 +233,7 @@ for label, start, end in scan_windows:
 # of both scans. A passing p-value is a property of the window, not of the pair.
 
 # %% [markdown]
-# ## 4. The half-life of an Ornstein–Uhlenbeck spread
+# ## Step 4. The half-life of an Ornstein–Uhlenbeck spread
 #
 # The stationary spread is the discrete observation of
 # $dX = \theta(\mu - X) dt + \sigma dW$. This is the overdamped Langevin equation of a
@@ -291,7 +294,7 @@ save(fig, "ou-half-life.png")
 # A half-life from one short formation window is a lower bound, not a measurement.
 
 # %% [markdown]
-# ## 5. Trade only a pair that passed, and only for a couple of half-lives
+# ## Step 5. Trade only a pair that passed, and only for a couple of half-lives
 #
 # Formation is two calendar years. The hedge ratio, the OU level and the equilibrium
 # standard deviation $\sigma_\infty = \sigma / \sqrt{2\theta}$ are estimated there and then
@@ -421,7 +424,7 @@ save(fig, "trading-rule.png")
 # This is the rule working as specified, not a strategy.
 
 # %% [markdown]
-# ## 6. Exercises
+# ## Step 6. Exercises
 #
 # 1. **The other regression.** Repeat Engle–Granger for KO and PEP with the hedge ratio the
 #    other way round. How does $\beta$ change, and does the MacKinnon p-value agree?
