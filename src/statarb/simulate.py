@@ -11,6 +11,7 @@ Processes (with i.i.d. Gaussian shocks :math:`\varepsilon_t \sim \mathcal N(0, \
 * AR(1): :math:`x_t = c + \phi x_{t-1} + \varepsilon_t`
 * cointegrated pair: :math:`x` a random walk, :math:`y_t = \alpha + \beta x_t + u_t` with
   :math:`u` an AR(1) spread.
+* Ornstein-Uhlenbeck: :math:`dX = \theta(\mu - X) dt + \sigma dW`, simulated exactly.
 """
 
 from typing import NamedTuple
@@ -111,3 +112,39 @@ def cointegrated_pair(
     x = random_walk(n, sigma_x, x0=x0, seed=rng)
     spread = ar1(n, phi, sigma, seed=rng)
     return CointegratedPair(x=x, y=alpha + beta * x + spread, spread=spread)
+
+
+def ou(
+    n: int,
+    theta: float,
+    mu: float = 0.0,
+    sigma: float = 1.0,
+    x0: float | None = None,
+    dt: float = 1.0,
+    n_paths: int | None = None,
+    seed: Seed = None,
+) -> np.ndarray:
+    r"""Exact sample of the Ornstein-Uhlenbeck process at steps of ``dt``.
+
+    :math:`dX = \theta(\mu - X)\,dt + \sigma\,dW` with :math:`\theta > 0`. The transition is
+    an AR(1): :math:`X_{t+dt} = \mu + e^{-\theta dt}(X_t - \mu) + s Z`,
+    :math:`s^2 = \sigma^2(1 - e^{-2\theta dt})/(2\theta)`, :math:`Z` standard normal.
+    ``x0`` defaults to :math:`\mu`. One unit of ``dt`` is one observation, so with daily
+    data the half-life :math:`\ln 2 / \theta` is in trading days.
+    """
+    if theta <= 0:
+        raise ValueError(f"theta must be positive, got {theta}")
+    if dt <= 0:
+        raise ValueError(f"dt must be positive, got {dt}")
+    phi = float(np.exp(-theta * dt))
+    shock = sigma * np.sqrt((1.0 - np.exp(-2.0 * theta * dt)) / (2.0 * theta))
+    # x_t = mu*(1-phi) + phi x_{t-1} + shock * Z, i.e. an AR(1) with this c and sigma.
+    return ar1(
+        n,
+        phi,
+        sigma=shock,
+        c=mu * (1.0 - phi),
+        x0=mu if x0 is None else x0,
+        n_paths=n_paths,
+        seed=seed,
+    )

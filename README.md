@@ -32,7 +32,7 @@ The main path has eight modules; a module's title links to its lecture notes onc
 | 2 | [Statistics toolkit: random walks, stationarity, regression](modules/03-stats-toolkit/lecture.md) | `simulate`, `stats` |
 | 3 | [Distance-method pairs trading (Gatev et al. 2006)](modules/04-distance-pairs/lecture.md) | `pairs.distance`, `signals` |
 | 4 | [Choosing pairs by clustering (PCA, k-means, hierarchical)](modules/05-clustering/lecture.md) | `selection` |
-| 5 | Cointegration and the Ornstein–Uhlenbeck half-life | `coint`, `ou` |
+| 5 | [Cointegration and the Ornstein–Uhlenbeck half-life](modules/06-cointegration/lecture.md) | `coint`, `ou` |
 | 6 | Honest backtesting: metrics, costs, walk-forward, multiple testing | `backtest`, `metrics`, `costs`, `validation` |
 | 7 | Factor-residual stat arb (Avellaneda & Lee 2010), with random-matrix cleaning | `factors`, `rmt`, `residual` |
 
