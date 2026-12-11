@@ -3,7 +3,7 @@ import pandas as pd
 import pytest
 
 from statarb import checks
-from statarb.signals import threshold_positions
+from statarb.signals import rolling_zscore, threshold_positions
 
 
 def test_threshold_state_machine_on_a_hand_worked_path():
@@ -35,6 +35,29 @@ def test_dataframe_columns_are_independent():
 def test_invalid_thresholds_raise(entry, exit_):
     with pytest.raises(ValueError, match="exit"):
         threshold_positions(pd.Series([0.0]), entry, exit_)
+
+
+def test_stop_and_time_limit_close_without_flipping():
+    z = pd.Series([3.0, 3.0, 5.0, 3.0])
+    np.testing.assert_array_equal(threshold_positions(z, stop=4.0), [-1, -1, 0, -1])
+    blown_out = pd.Series([5.0, 5.0, 5.0])
+    np.testing.assert_array_equal(threshold_positions(blown_out, stop=4.0), [0, 0, 0])
+    held = pd.Series([3.0, 3.0, 3.0, 3.0])
+    np.testing.assert_array_equal(threshold_positions(held, max_hold=2), [-1, -1, 0, -1])
+    with pytest.raises(ValueError, match="stop"):
+        threshold_positions(z, stop=1.0)
+    with pytest.raises(ValueError, match="max_hold"):
+        threshold_positions(z, max_hold=0)
+
+
+def test_rolling_zscore_uses_only_the_past_and_present():
+    x = pd.Series(np.arange(30, dtype=float))
+    z = rolling_zscore(x, window=5)
+    assert z.iloc[:4].isna().all()
+    window = x.iloc[:5]
+    assert z.iloc[4] == pytest.approx((4 - window.mean()) / window.std(ddof=1))
+    series = pd.Series(np.random.default_rng(0).normal(size=80))
+    assert checks.lookahead_violations(lambda s: rolling_zscore(s, 10), series, n_checks=8) == []
 
 
 def test_threshold_rule_is_causal():

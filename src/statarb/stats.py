@@ -115,3 +115,41 @@ def acf(x: ArrayLike, nlags: int = 20) -> pd.Series:
 def acf_band(nobs: int, level: float = 0.95) -> float:
     """Half-width of the white-noise confidence band for a sample ACF (1.96/sqrt(T) at 95%)."""
     return float(norm.ppf(0.5 + level / 2) / np.sqrt(nobs))
+
+
+@dataclass(frozen=True)
+class ADFResult:
+    """Augmented Dickey-Fuller test of a unit root, with a constant and no trend."""
+
+    stat: float
+    """The test statistic. More negative is stronger evidence against a unit root."""
+    pvalue: float
+    """MacKinnon p-value for an ordinary ADF regression (not for estimated residuals)."""
+    usedlag: int
+    nobs: int
+    crit: pd.Series
+    """Critical values at 1%, 5% and 10%."""
+
+
+def adf(x: ArrayLike, maxlag: int | None = None) -> ADFResult:
+    """Augmented Dickey-Fuller test, constant included, lag chosen by AIC.
+
+    The null is a unit root (the series is not stationary). These p-values assume the
+    series was observed, not estimated as a regression residual. For Engle-Granger
+    residuals use :func:`statarb.coint.engle_granger`, which uses the cointegration
+    critical values.
+    """
+    from statsmodels.tsa.stattools import adfuller
+
+    values = np.asarray(pd.Series(np.ravel(x)).dropna(), dtype=float)
+    stat, pvalue, usedlag, nobs, crit, _ic = adfuller(
+        values, maxlag=maxlag, regression="c", autolag="AIC", result_object=False
+    )
+    order = ["1%", "5%", "10%"]
+    return ADFResult(
+        stat=float(stat),
+        pvalue=float(pvalue),
+        usedlag=int(usedlag),
+        nobs=int(nobs),
+        crit=pd.Series({k: float(crit[k]) for k in order}, name="crit"),
+    )

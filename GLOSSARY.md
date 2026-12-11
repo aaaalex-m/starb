@@ -1,59 +1,103 @@
 # Glossary
 
-Cumulative jargon glossary. Each module's lecture notes define their terms in context; this file collects them alphabetically. The module that introduces a term is in brackets.
+Cumulative jargon glossary. Each module's lecture notes define their terms in context; this file collects them alphabetically. The module that introduces a term is in brackets. Module 1 spans the prices-and-returns notes and the data-pitfalls notes.
 
 - **Adjusted close** [M1]: the close back-adjusted for splits and dividends, so that its day-to-day ratios are total returns.
-- **Alpha** [M1]: the part of an asset's average return not explained by its exposure to the benchmark.
+- **Adjusted Rand index** [M4]: agreement between two groupings, 1 when they match and 0 at chance.
 - **Annualise** [M1]: convert a daily statistic to yearly units: mean × 252, volatility × $\sqrt{252}$.
-- **Backfill bias** [M2]: history added retroactively when a series enters a database, and only for series that survived long enough to be added.
+- **AR(1)** [M2]: autoregression of order 1, $x_t = c + \phi x_{t-1} + \varepsilon_t$.
+- **Augmented Dickey–Fuller (ADF) test** [M5]: a unit-root test. The null is that the series is not stationary. Ordinary ADF p-values assume the series was observed, not fitted as a residual.
+- **Autocorrelation (ACF)** [M2]: correlation of a series with itself $k$ steps earlier.
 - **Backtest** [M0]: a simulation of how a trading rule would have performed on historical data.
 - **Basis point (bp)** [M0]: one hundredth of a percent, $10^{-4}$. Costs are quoted in bp.
 - **Benchmark** [M1]: a reference portfolio, usually the market index.
-- **Beta** [M1]: an asset's sensitivity to the benchmark, $\operatorname{Cov}(R_i, R_m)/\operatorname{Var}(R_m)$.
-- **Bid / ask / spread / mid** [M1]: best price a buyer will pay / best price a seller will accept / their gap (a trading cost) / their average.
+- **Beta** [M1]: an asset's sensitivity to the benchmark, $\operatorname{Cov}(R_i, R_m)/\operatorname{Var}(R_m)$. In a pair, the hedge ratio plays the same role for the two legs.
+- **Bid / ask / spread** [M1]: best price a buyer will pay / best price a seller will accept / their gap, which is a trading cost.
+- **Borrow fee** [M1]: what you pay the lender to keep a short position open.
+- **Candidate pair** [M4]: the most correlated pair inside a cluster.
 - **Close-to-close** [M0]: returns measured from one day's closing price to the next day's.
+- **Cointegration** [M5]: two (or more) series are each non-stationary, but some linear combination of them is stationary. Correlation does not imply this.
+- **Committed capital / employed capital** [M3]: the capital set aside for every selected pair, counting flat days as zero / only the capital in pairs that have an open position.
 - **Continuous integration (CI)** [M0]: a server that re-runs lint and tests on a clean machine on every change.
+- **Convergence trade** [M3]: a bet that a price gap will close.
 - **Corporate action** [M1]: a company event that changes the share price but not holders' wealth (split, dividend).
-- **Delisting / delisting return** [M2]: removal from an exchange (bankruptcy, merger, takeover) / the return from the last trade to what holders finally received, often missing from databases.
+- **Correlation distance** [M4]: $1 - \mathrm{corr}$ between two return series, the distance used to build the dendrogram.
+- **Correlation time** [M2]: $-1/\ln\phi$ for an AR(1): how long its memory lasts.
+- **Data snooping** [M3]: choosing a rule because it worked on the same data used to judge it.
+- **Delisting / delisting return** [M1]: removal from an exchange (bankruptcy, merger, takeover) / the return from the last trade to what holders finally received, often missing from databases.
+- **Dendrogram** [M4]: the picture of a hierarchical clustering tree.
 - **Dividend / ex-dividend date** [M1]: cash paid per share / the first day a buyer no longer receives it, when the price drops by about the dividend.
 - **Dollar-neutral** [M1]: long and short positions have equal dollar size.
-- **Equal-weight portfolio** [M2]: the same dollar amount in every asset, periodically rebalanced back to equal weights.
+- **Engle–Granger test** [M5]: regress one series on the other, then test the residual for a unit root with cointegration critical values (MacKinnon), which are stricter than ordinary ADF values.
+- **Ensemble** [M2]: many independent simulated paths of the same process.
+- **Equal-weight portfolio** [M1]: the same dollar amount in every asset, periodically rebalanced back to equal weights.
 - **ETF (exchange-traded fund)** [M1]: a fund holding a basket of assets that trades like a single stock (e.g. SPY, XLE).
-- **Excess return / risk-free rate** [M1]: return minus the risk-free rate / the return on short-term government debt.
 - **Fat tails** [M1]: extreme moves occur far more often than a Gaussian predicts (positive excess kurtosis).
-- **Forward fill** [M2]: carrying the last known price forward over a gap; causal, unlike back-filling or interpolation.
-- **GICS** [M2]: Global Industry Classification Standard, the sector and industry labels used by S&P and MSCI.
-- **Index reconstitution** [M2]: periodic changes to an index's membership.
+- **Formation period / trading period** [M3]: the window used to choose pairs and estimate parameters / the later window in which they are traded.
+- **Forward fill** [M1]: carrying the last known price forward over a gap; causal, unlike back-filling or interpolation.
+- **GICS** [M1]: Global Industry Classification Standard, the sector and industry labels used by S&P and MSCI.
+- **HAC / Newey–West standard errors** [M2]: error bars robust to heteroskedasticity and autocorrelation.
+- **Half-life** [M5]: time for a displacement of an Ornstein–Uhlenbeck spread to decay halfway back to its mean, $\ln 2 / \theta$.
+- **Hedge ratio** [M5]: the coefficient $\beta$ in the cointegrating combination $y - \beta x$: how much of $x$ hedges one unit of $y$.
+- **Heteroskedasticity** [M2]: variance that changes over time (the opposite is homoskedasticity).
+- **Hierarchical clustering** [M4]: build a tree by successively merging the closest groups.
 - **Index** [M1]: a rule-based basket used as a benchmark (e.g. S&P 500); not directly tradable.
+- **Index reconstitution** [M1]: periodic changes to an index's membership.
+- **Integration order, $I(0)$ / $I(1)$** [M2]: how many differences are needed to make a series stationary. A random walk is $I(1)$; its differences are $I(0)$.
+- **k-means** [M4]: partition into $k$ clusters, each point nearer its own centre than the others.
 - **Kurtosis / excess kurtosis** [M1]: the fourth standardised moment, a measure of tail weight / kurtosis minus 3 (zero for a Gaussian).
+- **Law of One Price** [M3]: two claims on the same cash flows should trade at the same price; pairs trading bets on a soft version of this.
+- **Linter** [M0]: a tool that flags suspicious code without running it.
 - **Liquidity** [M1]: how easily an asset can be traded without moving its price.
+- **Loading** [M4]: a stock's coordinate on a principal component.
 - **Lockfile** [M0]: the exact versions of every package the project was tested with (`uv.lock`).
 - **Log return** [M1]: $r_t = \ln(P_t/P_{t-1})$; adds over time.
 - **Long / short** [M1]: own an asset and profit if it rises / borrow and sell it and profit if it falls.
 - **Look-ahead bias** [M0]: using information in a backtest that would not have been available at decision time.
-- **Market capitalisation** [M1]: share price × number of shares outstanding.
 - **Market-neutral / beta-neutral** [M1]: the book's net sensitivity to the market is zero.
-- **Nonsynchronous trading** [M2]: prices of different assets or markets recorded at different times, creating spurious lead–lag relations.
-- **Notional** [M1]: the dollar size of a position.
+- **Nonsynchronous trading** [M1]: prices of different assets or markets recorded at different times, creating spurious lead–lag relations.
+- **Null hypothesis / p-value / significance level** [M2]: the default claim / how often data at least this extreme would occur if it were true / the rejection threshold.
 - **OHLCV** [M1]: open, high, low, close, volume; the contents of a daily price bar.
-- **Parquet** [M0]: a compressed, column-oriented table format used for the local data cache.
-- **Point-in-time data** [M2]: data exactly as it was known on each historical date (membership, prices including delisted securities, unrevised fundamentals).
+- **OLS** [M2]: ordinary least squares, the fit that minimises the sum of squared residuals.
+- **Ornstein–Uhlenbeck (OU) process** [M5]: $dX = \theta(\mu - X) dt + \sigma dW$, a random walk pulled toward $\mu$. The same equation as an overdamped particle in a harmonic trap.
+- **Pairs trading** [M3]: long one asset and short a related one, betting on their relative price.
+- **Point-in-time data** [M1]: data exactly as it was known on each historical date (membership, prices including delisted securities, unrevised fundamentals).
 - **Price return / total return** [M1]: return from price changes only / including reinvested dividends.
-- **Recycled ticker** [M2]: an old ticker symbol reused by a different company.
-- **Selection bias** [M2]: distortion from a sample chosen in a way that is correlated with the outcome being measured.
+- **Principal component** [M4]: a direction in the data that captures as much variance as possible, orthogonal to the earlier ones.
+- **R-squared ($R^2$)** [M2]: fraction of the variance of $y$ explained by a regression.
+- **Random walk / drift** [M2]: $x_t = x_{t-1} + \mu + \varepsilon_t$; shocks accumulate forever / the constant step $\mu$.
+- **Recycled ticker** [M1]: an old ticker symbol reused by a different company.
+- **Regressor / residual** [M2]: an explanatory variable / observed minus fitted value.
+- **Relative value** [M3]: a trade on the price of one asset against another, rather than on the market's direction.
+- **Round trip** [M3]: one open and the matching close of a pair position.
+- **Scree plot** [M4]: variance explained, component by component.
+- **Sharpe ratio** [M1]: average return divided by its standard deviation, annualised. Module 6 covers the sampling error.
+- **Silhouette** [M4]: how much closer a point is to its own cluster than to the next; the average is used to choose $k$.
 - **Simple return** [M1]: $R_t = P_t/P_{t-1} - 1$; adds across assets in a portfolio.
 - **Skewness** [M1]: the third standardised moment, a measure of asymmetry; negative means bigger crashes than rallies.
-- **Spin-off** [M2]: a company distributing shares of a subsidiary to its own shareholders; a frequent source of bad price adjustments.
-- **Stale price** [M2]: a price that didn't come from a trade that day, often a flat run with zero volume.
+- **Spread** [M3]: the gap being traded. In the distance method, the difference of two normalised prices; in cointegration, the residual $y - \alpha - \beta x$.
+- **Spurious regression** [M2]: a "significant" regression between unrelated non-stationary series.
+- **SSD (distance)** [M3]: sum of squared deviations between two normalised price series.
+- **Stale price** [M1]: a price that didn't come from a trade that day, often a flat run with zero volume.
+- **Standard error / t-statistic** [M2]: the error bar on an estimate / the estimate divided by it.
+- **Stationarity (weak)** [M2]: constant mean and variance; autocovariance depends only on the lag.
+- **Statistical arbitrage** [M3]: many small, statistically favourable relative-value bets, kept roughly neutral to the market.
 - **Stock / share / equity; ticker** [M1]: a unit of ownership in a company; its trading symbol (e.g. KO).
 - **Stock split** [M1]: each share becomes $k$ shares at $1/k$ of the price.
-- **Survivorship bias** [M2]: testing only on assets that still exist today, silently dropping those that failed or disappeared.
-- **Ticker change** [M2]: the same company trading under a new symbol (e.g. FB → META).
-- **Trading calendar** [M2]: the days and hours an exchange is open, including holidays and half-days.
+- **Survivorship bias** [M1]: testing only on assets that still exist today, silently dropping those that failed or disappeared.
+- **Threshold rule / hysteresis** [M3]: open beyond an entry level, close only when back at an exit level, so the position does not flicker.
+- **Ticker change** [M1]: the same company trading under a new symbol (e.g. FB → META).
+- **Trading calendar** [M1]: the days and hours an exchange is open, including holidays and half-days.
 - **Trading day** [M0]: a day the exchange is open; about 252 per year in the US.
-- **Truncation test** [M2]: a look-ahead check; a causal signal's past values don't change when future data is removed.
+- **Transaction costs** [M3]: the bid–ask spread, commissions and similar costs of trading. Not in the backtests before Module 6.
+- **Truncation test** [M1]: a look-ahead check; a causal signal's past values don't change when future data is removed.
+- **Type I / type II error; power** [M2]: false positive / false negative; the probability of rejecting a false null.
+- **Unit root** [M2]: $\phi = 1$ in an AR model: no pull back, so the series is a random walk.
 - **Unit test** [M0]: a small automatic check that a function gives the right answer on a case with a known answer.
-- **Universe** [M2]: the set of assets a strategy is allowed to trade.
+- **Universe** [M1]: the set of assets a strategy is allowed to trade.
+- **Virtual environment** [M0]: an isolated Python installation for one project.
+- **Volatility** [M1]: the standard deviation of returns, usually annualised.
 - **Volatility clustering** [M1]: large moves tend to be followed by large moves; volatility varies over time.
 - **Volatility drag** [M1]: compound growth falls short of the average simple return by about $\sigma^2/2$.
-- **Volatility** [M1]: the standard deviation of returns, usually annualised.
+- **White noise** [M2]: uncorrelated shocks with mean 0 and constant variance.
+- **z-score** [M1]: a value minus a mean, divided by a standard deviation. Causal only when the mean and standard deviation use no future data.
