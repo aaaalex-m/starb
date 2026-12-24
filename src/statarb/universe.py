@@ -6,7 +6,7 @@ Project universes (see the README for their known biases):
 * **U2** (`LARGE_CAP_100`): about 100 *current* large caps. Survivorship-biased by
   construction: they are large today because they did well.
 * **U3**: current S&P 500 members plus sector ETFs, optionally filtered by point-in-time
-  membership with `sp500_members_asof`.
+  membership with `sp500_members_asof`. Used in Module 1 to measure survivorship.
 
 Point-in-time membership is rebuilt from two Wikipedia pages: today's constituent list and the
 table of historical changes. Both are pinned to fixed revisions so the reconstruction is

@@ -198,8 +198,8 @@ Each flag needs an explanation before the data is trusted. In our download there
 | Universe | Contents | Known biases | Used in |
 |---|---|---|---|
 | **U1** | SPY, 11 sector ETFs, classic pairs (KO/PEP, XOM/CVX, EWA/EWC, GLD/GDX, V/MA, HD/LOW) | Low survivorship risk; XLRE and XLC have short histories | Modules 3 and 5 |
-| **U2** | `LARGE_CAP_100`: 100 large S&P 500 members as of November 2026 | Survivorship-biased by construction: chosen because they are large today | Modules 3, 4 and 5 |
-| **U3** | Current S&P 500 plus sector ETFs, optionally filtered by point-in-time membership | Delisted members largely missing; reconstruction unreliable before about 2008 | Module 7 |
+| **U2** | `LARGE_CAP_100`: 100 large S&P 500 members as of November 2026 | Survivorship-biased by construction: chosen because they are large today | Modules 3, 4, 5 and 6 |
+| **U3** | Current S&P 500 plus sector ETFs, optionally filtered by point-in-time membership | Delisted members largely missing; reconstruction unreliable before about 2008 | Module 1 (this survivorship study) |
 
 **What it means:** every result on U2 and U3 must be reported with these biases stated. U1 is mostly ETFs and long-lived large companies, so it is the safest place to start trading pairs (Module 3).
 
