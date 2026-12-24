@@ -15,8 +15,7 @@
 # %% [markdown]
 # # Module 5: Cointegration and the Ornstein–Uhlenbeck half-life
 #
-# This notebook is Module 5. The folder is `06-cointegration` because Module 1 spans two
-# folders, so folder numbers run one ahead of module numbers from Module 2 on.
+# This notebook is Module 5. The folder is `05-cointegration`.
 #
 # Correlation says two prices moved together. Cointegration says a combination of them is
 # pulled back to a fixed level. This module estimates that combination (the hedge ratio),

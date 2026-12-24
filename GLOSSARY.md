@@ -1,6 +1,6 @@
 # Glossary
 
-Cumulative jargon glossary. Each module's lecture notes define their terms in context; this file collects them alphabetically. The module that introduces a term is in brackets. Module 1 spans the prices-and-returns notes and the data-pitfalls notes.
+Cumulative jargon glossary. Each module's lecture notes define their terms in context; this file collects them alphabetically. The module that introduces a term is in brackets.
 
 - **Adjusted close** [M1]: the close back-adjusted for splits and dividends, so that its day-to-day ratios are total returns.
 - **Adjusted Rand index** [M4]: agreement between two groupings, 1 when they match and 0 at chance.
