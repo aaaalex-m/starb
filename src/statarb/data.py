@@ -144,7 +144,7 @@ def load_prices(
     """Wide table of one bar field (default: adjusted close), dates x tickers.
 
     Dates are the union over tickers; a ticker that did not trade on a date (for example,
-    before it was listed) is NaN there. Cleaning is left to the caller (Module 2).
+    before it was listed) is NaN there. Cleaning is left to the caller (Module 1).
     """
     if field not in BAR_COLUMNS:
         raise ValueError(f"field must be one of {BAR_COLUMNS}, got {field!r}")

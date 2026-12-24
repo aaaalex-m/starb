@@ -15,9 +15,7 @@
 # %% [markdown]
 # # Module 6: Honest backtesting
 #
-# This notebook is Module 6, the conclusion of the course. The folder is `07-backtesting`
-# because Module 1 spans two folders, so folder numbers run one ahead of module numbers
-# from Module 2 on.
+# This notebook is Module 6, the conclusion of the course. The folder is `06-backtesting`.
 #
 # The earlier modules built three pair-trading rules and reported them before costs. This
 # module builds a backtester that obeys the timing rule, measures a result with an error

@@ -1,6 +1,6 @@
 # Module 6: Honest backtesting
 
-This is Module 6, the conclusion of the course. The folder is `modules/07-backtesting` because Module 1 fills two folders, so from Module 2 on the folder number is one ahead of the module number.
+This is Module 6, the conclusion of the course.
 
 **The question.** Modules 3, 4 and 5 each built a pairs rule and reported a profit and loss before costs. A number like that can still be a leak, a missing cost, or the best of many tries. This module asks what those rules earn once the timing is honest, the costs are paid, and the fit is not allowed to see the years it trades.
 

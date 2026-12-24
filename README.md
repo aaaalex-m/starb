@@ -14,17 +14,17 @@ A word on expectations: simple pairs strategies on liquid US stocks have mostly 
 
 ## Roadmap
 
-The main path has seven modules and ends at honest backtesting. A module's title links to its lecture notes once its folder exists on this branch. Module 1 spans two folders, so folder numbers run one ahead of module numbers from Module 2 on (`03-stats-toolkit` is Module 2).
+The main path has seven modules and ends at honest backtesting. A module's title links to its lecture notes once its folder exists on this branch. Folder numbers match module numbers.
 
 | # | Module | `statarb` code |
 |---|---|---|
 | 0 | [Setup and tooling](modules/00-setup/lecture.md) | skeleton, `config`, CI |
-| 1 | Prices, returns and data pitfalls ([part 1: prices and returns](modules/01-returns/lecture.md), [part 2: data pitfalls](modules/02-data-pitfalls/lecture.md)) | `data`, `returns`, `universe`, `checks` |
-| 2 | [Statistics toolkit: random walks, stationarity, regression](modules/03-stats-toolkit/lecture.md) | `simulate`, `stats` |
-| 3 | [Distance-method pairs trading (Gatev et al. 2006)](modules/04-distance-pairs/lecture.md) | `pairs.distance`, `signals` |
-| 4 | [Choosing pairs by clustering (PCA, k-means, hierarchical)](modules/05-clustering/lecture.md) | `selection` |
-| 5 | [Cointegration and the Ornstein–Uhlenbeck half-life](modules/06-cointegration/lecture.md) | `coint`, `ou` |
-| 6 | [Honest backtesting: metrics, costs, walk-forward, multiple testing](modules/07-backtesting/lecture.md) | `backtest`, `metrics`, `costs`, `validation` |
+| 1 | [Prices, returns and data pitfalls](modules/01-returns/lecture.md) | `data`, `returns`, `universe`, `checks` |
+| 2 | [Statistics toolkit: random walks, stationarity, regression](modules/02-stats-toolkit/lecture.md) | `simulate`, `stats` |
+| 3 | [Distance-method pairs trading (Gatev et al. 2006)](modules/03-distance-pairs/lecture.md) | `pairs.distance`, `signals` |
+| 4 | [Choosing pairs by clustering (PCA, k-means, hierarchical)](modules/04-clustering/lecture.md) | `selection` |
+| 5 | [Cointegration and the Ornstein–Uhlenbeck half-life](modules/05-cointegration/lecture.md) | `coint`, `ou` |
+| 6 | [Honest backtesting: metrics, costs, walk-forward, multiple testing](modules/06-backtesting/lecture.md) | `backtest`, `metrics`, `costs`, `validation` |
 
 **Optional appendix** (not required): Kalman-filter hedge ratios, Johansen baskets, hidden-Markov regimes, autoencoder embeddings for clustering, reinforcement-learning thresholds, and a capstone on risk and the limits of arbitrage; code for these would live in `statarb/extensions/`. The cumulative jargon list is in [GLOSSARY.md](GLOSSARY.md); references are in [references/references.bib](references/references.bib).
 
@@ -60,7 +60,7 @@ Every signal is checked for look-ahead with the truncation test in [`statarb.che
 
 ## Project universes
 
-Defined in [`src/statarb/universe.py`](src/statarb/universe.py) (see [Module 1, part 2](modules/02-data-pitfalls/lecture.md)):
+Defined in [`src/statarb/universe.py`](src/statarb/universe.py) (see [Module 1](modules/01-returns/lecture.md)):
 
 | Universe | Contents | Known biases | Used in |
 |---|---|---|---|

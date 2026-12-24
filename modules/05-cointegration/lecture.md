@@ -1,7 +1,5 @@
 # Module 5 — Cointegration and the Ornstein–Uhlenbeck half-life
 
-This is Module 5. The folder is `modules/06-cointegration` because Module 1 fills two folders, so from Module 2 on the folder number is one ahead of the module number.
-
 **The question.** Module 3 paired stocks whose prices had stayed close for a year. Two prices can shadow each other and then drift apart for good. Closeness describes the past. It is not a force. This module asks a sharper question: is there a mix of the two prices that is pulled back toward a fixed level, how fast is that pull, and what happens if you bet on it?
 
 **What happens below.** Six moves, in this order.

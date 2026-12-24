@@ -17,23 +17,22 @@
 #
 # The distance method pairs stocks whose *prices* stayed close. That misses stocks that move
 # together but have drifted apart, and it favours low-volatility names that simply never
-# separate. This module clusters stocks by their returns — the only machine learning on the
-# main path — and compares the pairs that come out with the distance-method pairs.
+# separate. This module clusters stocks by their returns, the only machine learning on the
+# main path, and compares the pairs that come out with the distance-method pairs.
 #
-# 1. Simulate returns from hidden groups and recover the groups
-# 2. PCA of U2 returns: the market, then the sectors
-# 3. k-means and hierarchical clustering, compared with GICS sectors
-# 4. Pairs the distance method misses
-# 5. Both pair lists, same windows, same threshold rule
-# 6. Exercises
+# 1. PCA of U2 returns: standardise, then read the loadings
+# 2. k-means and hierarchical clustering, compared with GICS sectors
+# 3. Pairs the distance method misses
+# 4. Both pair lists, same windows, same threshold rule
+# 5. Exercises
 #
 # Lecture notes: [`lecture.md`](lecture.md). New code: `statarb.selection`.
+# A simulation of the same clustering lives in `tests/test_selection.py`.
 
 # %%
 import logging
 from pathlib import Path
 
-import matplotlib.dates as mdates
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
@@ -77,134 +76,7 @@ SECTOR_COLOURS = dict(
 )
 
 # %% [markdown]
-# ## 1. Simulate first
-#
-# Plant the groups first, so the right answer is known. Three groups of four stocks, 400
-# trading days. The next cell builds the returns and runs the clustering. The notes under it,
-# before the plot, say what the shapes are and why the plot draws three lines for a group of
-# four.
-
-# %%
-rng = np.random.default_rng(0)
-n_days, n_groups, per_group = 400, 3, 4
-factors = rng.normal(0.0, 0.012, size=(n_days, n_groups))
-columns, groups = {}, {}
-for g in range(n_groups):
-    for i in range(per_group):
-        name = f"g{g}s{i}"
-        drift = 0.0015 if i >= per_group // 2 else 0.0
-        columns[name] = drift + factors[:, g] + rng.normal(0.0, 0.003, n_days)
-        groups[name] = g
-sim_returns = pd.DataFrame(columns, index=pd.bdate_range("2010-01-01", periods=n_days))
-sim_prices = 100 * (1 + sim_returns).cumprod()
-sim_groups = pd.Series(groups, name="group")
-
-features = pca_features(sim_returns, n_components=3)
-km = kmeans_clusters(features.embeddings, k=3, seed=0)
-hier = hierarchical_clusters(sim_returns, n_clusters=3)
-print("variance in the first 3 PCs:", round(float(features.explained_variance_ratio.sum()), 3))
-print("k-means adjusted Rand:     ", adjusted_rand_score(sim_groups.loc[km.index], km))
-print(
-    "hierarchical adjusted Rand:",
-    adjusted_rand_score(sim_groups.loc[hier.labels.index], hier.labels),
-)
-
-# The no-drift pair and the drifted pair inside group 0.
-sim_corr = sim_returns.corr()
-sim_ssd = distance.ssd_matrix(distance.normalise(sim_prices))
-print("corr  g0s0-g0s1 (no drift)", round(sim_corr.loc["g0s0", "g0s1"], 3))
-print("corr  g0s0-g0s2 (drift)   ", round(sim_corr.loc["g0s0", "g0s2"], 3))
-print(
-    "SSD   g0s0-g0s1",
-    round(sim_ssd.loc["g0s0", "g0s1"], 2),
-    "  g0s0-g0s2",
-    round(sim_ssd.loc["g0s0", "g0s2"], 2),
-)
-print("closest pair:", tuple(distance.select_pairs(sim_prices, n=1).iloc[0][["a", "b"]]))
-
-# %% [markdown]
-# **The shape of the returns.** `sim_returns` is $400 \times 12$. Each row is a day, an
-# observation. Each column is a stock, a variable. The columns are `g0s0` through `g2s3`.
-# Group 0 is `g0s0`, `g0s1`, `g0s2` and `g0s3`.
-#
-# Each group has one shared daily shock, a planted factor. A stock's return is that factor
-# plus a little noise of its own, so returns are highly correlated inside a group and
-# uncorrelated across groups. The second half of each group also has a constant drift of 0.15
-# percentage points a day. In group 0 that is `g0s2` and `g0s3`. `g0s0` and `g0s1` have no
-# drift. The drifted stocks still share the factor, so their returns stay correlated with the
-# others. Their prices walk away, because a constant extra return compounds.
-#
-# **Why three components, when a group has four stocks.** A principal component is a direction
-# through the 12 stock-columns that captures as much variance as possible, orthogonal to the
-# components already taken. There are three planted factors, one per group. The four stocks in
-# a group are noisy copies of that one factor, so they do not each need a component.
-# `pca_features` in `src/statarb/selection.py` standardises each column first: subtract the
-# mean, divide by the standard deviation. A constant drift is part of the mean, so
-# standardising removes it from the covariance and it does not become a fourth factor. A fourth
-# component would be leftover idiosyncratic noise. On this draw the first three hold 95.5% of
-# the variance (the print above says 0.955).
-#
-# **Embeddings are not the scores.** `pca_features(sim_returns, n_components=3)` returns both.
-#
-# - **embeddings** are the loadings: each stock's coordinates on the three components. Shape
-#   $12 \times 3$, stocks by components. `kmeans_clusters` is called on
-#   `features.embeddings`, so it clusters these rows. Two stocks with similar loadings move
-#   with the same factors.
-# - **scores** are the factor time series: the value of each component on each day. Shape
-#   $400 \times 3$, days by components. k-means never sees them.
-#
-# If $Z$ is the $400 \times 12$ table of standardised returns, $S$ the scores and $E$ the
-# embeddings, then
-#
-# ```math
-# Z \approx S E^{\top},
-# ```
-#
-# which is $(400 \times 3)$ times $(3 \times 12)$. The product is approximate because the noise
-# components after the third were left out. The sign of a component is arbitrary: flipping a
-# column of $E$ and the matching column of $S$ leaves $Z$ unchanged.
-#
-# Both clusterings recover the three planted groups exactly (adjusted Rand index 1: the index
-# is 1 when two groupings match and 0 when they match no better than chance). Inside group 0,
-# `g0s0` and `g0s1` (no drift) have return correlation 0.94 and an SSD of 2.0. The SSD is the
-# sum of squared gaps between two normalised price series. `g0s0` and `g0s2` (drift) have the
-# same correlation, 0.94, and an SSD of 23. `select_pairs` returns a no-drift pair.
-# `candidate_pairs` keeps a drifted pair too, because it only looks inside the cluster and
-# ranks by correlation.
-#
-# **Why the group 0 plot has three lines.** The group has four stocks. `g0s0` and `g0s1` have
-# no drift. `g0s2` and `g0s3` have the drift. The figure draws `g0s0`, `g0s1` and `g0s2` only.
-# `g0s3` is in `sim_returns`, in the principal components, and in the clustering. It is omitted
-# from the picture so the drifted price and the two prices that stay together can be compared
-# without a fourth line on top of `g0s2`.
-
-# %%
-fig, axes = plt.subplots(1, 2, figsize=(10, 4))
-norm = distance.normalise(sim_prices)
-for name, colour, style in (("g0s0", "C0", "-"), ("g0s1", "C0", "--"), ("g0s2", "C3", "-")):
-    axes[0].plot(norm.index, norm[name], color=colour, ls=style, lw=1.2, label=name)
-axes[0].xaxis.set_major_locator(mdates.YearLocator())
-axes[0].xaxis.set_major_formatter(mdates.DateFormatter("%Y"))
-axes[0].set_title("Normalised prices, group 0")
-axes[0].legend()
-axes[1].scatter(sim_returns["g0s0"], sim_returns["g0s2"], s=8, alpha=0.5, color="C3")
-axes[1].set_xlabel("g0s0 return")
-axes[1].set_ylabel("g0s2 return")
-axes[1].set_title(f"daily returns, correlation {sim_corr.loc['g0s0', 'g0s2']:.2f}")
-fig.tight_layout()
-save(fig, "synthetic-groups.png")
-
-# %% [markdown]
-# **What it means:** g0s0 and g0s1 (both blue) stay on top of each other; g0s2 (red) shares the
-# factor but drifts away, so its price distance is several times larger. g0s3 has the same
-# drift as g0s2. It is in the data and in the clustering, and it is omitted from the picture.
-# `select_pairs` returns the close pair. Clustering on the returns puts all four stocks in one
-# group, so `candidate_pairs` keeps the drifted pair too. SSD measures whether prices stayed
-# close. Correlation measures whether returns moved together. A drift breaks the first and not
-# the second.
-
-# %% [markdown]
-# ## 2. Real returns: PCA
+# ## 1. Real returns: PCA
 #
 # U2 is the 100 large caps, 2016–2025, adjusted closes. PCA is run on standardised returns:
 # each stock becomes a point whose coordinates are its loadings on the principal components.
@@ -256,7 +128,7 @@ save(fig, "pca-scree-loadings.png")
 # out information technology against energy. The sign of a component is arbitrary.
 
 # %% [markdown]
-# ## 3. Cluster, and compare with sectors
+# ## 2. Cluster, and compare with sectors
 #
 # k-means runs on the loadings of PC2 to PC10, leaving out the market component (its loadings
 # barely differ across stocks, so it does not separate anyone). $k$ is chosen by the
@@ -343,7 +215,7 @@ save(fig, "clusters-vs-sectors.png")
 # correlation positive and some sectors are split across branches.
 
 # %% [markdown]
-# ## 4. What the distance method misses
+# ## 3. What the distance method misses
 #
 # Over the whole decade the closest normalised prices are low-volatility defensives. Some are
 # genuine pairs (the utilities). Others just never moved much, so they stayed close without
@@ -391,7 +263,7 @@ save(fig, "missed-pair.png")
 # rank around 3,600th by SSD. The distance method never looks at them. Clustering does.
 
 # %% [markdown]
-# ## 5. Same universe, same windows, same rule
+# ## 4. Same universe, same windows, same rule
 #
 # Every six months from 2017 to mid-2025: on the previous 252 days, take the closest pairs by
 # SSD and, separately, the most correlated pair inside each k-means cluster. $k$ is that
@@ -510,7 +382,7 @@ save(fig, "clustered-vs-ssd.png")
 # universe it does not produce a reliably better backtest, and nothing here includes costs.
 
 # %% [markdown]
-# ## 6. Exercises
+# ## 5. Exercises
 #
 # 1. **Include the market component.** Rerun k-means on PC1 to PC10 instead of PC2 to PC10
 #    and compare the adjusted Rand index. Why might it barely change?
