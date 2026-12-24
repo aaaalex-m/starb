@@ -14,7 +14,7 @@ A word on expectations: simple pairs strategies on liquid US stocks have mostly 
 
 ## Roadmap
 
-The main path has eight modules; a module's title links to its lecture notes once its folder exists on this branch. Module 1 spans two folders, so folder numbers run one ahead of module numbers from Module 2 on (`03-stats-toolkit` is Module 2).
+The main path has seven modules and ends at honest backtesting. A module's title links to its lecture notes once its folder exists on this branch. Module 1 spans two folders, so folder numbers run one ahead of module numbers from Module 2 on (`03-stats-toolkit` is Module 2).
 
 | # | Module | `statarb` code |
 |---|---|---|
@@ -24,10 +24,9 @@ The main path has eight modules; a module's title links to its lecture notes onc
 | 3 | [Distance-method pairs trading (Gatev et al. 2006)](modules/04-distance-pairs/lecture.md) | `pairs.distance`, `signals` |
 | 4 | [Choosing pairs by clustering (PCA, k-means, hierarchical)](modules/05-clustering/lecture.md) | `selection` |
 | 5 | [Cointegration and the Ornstein–Uhlenbeck half-life](modules/06-cointegration/lecture.md) | `coint`, `ou` |
-| 6 | Honest backtesting: metrics, costs, walk-forward, multiple testing | `backtest`, `metrics`, `costs`, `validation` |
-| 7 | Factor-residual stat arb (Avellaneda & Lee 2010), with random-matrix cleaning | `factors`, `rmt`, `residual` |
+| 6 | [Honest backtesting: metrics, costs, walk-forward, multiple testing](modules/07-backtesting/lecture.md) | `backtest`, `metrics`, `costs`, `validation` |
 
-**Optional appendix** (not required): Kalman-filter hedge ratios, Johansen baskets, hidden-Markov regimes, autoencoder factors, reinforcement-learning thresholds, and a capstone on risk and the limits of arbitrage; code for these would live in `statarb/extensions/`. The cumulative jargon list is in [GLOSSARY.md](GLOSSARY.md); references are in [references/references.bib](references/references.bib).
+**Optional appendix** (not required): Kalman-filter hedge ratios, Johansen baskets, hidden-Markov regimes, autoencoder embeddings for clustering, reinforcement-learning thresholds, and a capstone on risk and the limits of arbitrage; code for these would live in `statarb/extensions/`. The cumulative jargon list is in [GLOSSARY.md](GLOSSARY.md); references are in [references/references.bib](references/references.bib).
 
 ## Quick start
 
@@ -66,8 +65,8 @@ Defined in [`src/statarb/universe.py`](src/statarb/universe.py) (see [Module 1, 
 | Universe | Contents | Known biases | Used in |
 |---|---|---|---|
 | **U1** | SPY, the 11 sector ETFs, classic pairs (KO/PEP, XOM/CVX, EWA/EWC, GLD/GDX, V/MA, HD/LOW) | Low survivorship risk; XLRE (2015) and XLC (2018) have short histories | Modules 3 and 5 |
-| **U2** | `LARGE_CAP_100`: 100 large S&P 500 members as of November 2026 | Survivorship-biased by construction: chosen because they are large today | Modules 3, 4 and 5 |
-| **U3** | Current S&P 500 plus sector ETFs, optionally filtered by point-in-time membership | Delisted members largely missing from Yahoo | Module 7 |
+| **U2** | `LARGE_CAP_100`: 100 large S&P 500 members as of November 2026 | Survivorship-biased by construction: chosen because they are large today | Modules 3, 4, 5 and 6 |
+| **U3** | Current S&P 500 plus sector ETFs, optionally filtered by point-in-time membership | Delisted members largely missing from Yahoo | Module 1 (survivorship and point-in-time membership) |
 
 ## Known data limitations
 

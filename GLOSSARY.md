@@ -10,10 +10,13 @@ Cumulative jargon glossary. Each module's lecture notes define their terms in co
 - **Autocorrelation (ACF)** [M2]: correlation of a series with itself $k$ steps earlier.
 - **Backtest** [M0]: a simulation of how a trading rule would have performed on historical data.
 - **Basis point (bp)** [M0]: one hundredth of a percent, $10^{-4}$. Costs are quoted in bp.
+- **Benjamini–Hochberg** [M6]: a multiple-testing correction that controls the expected share of false discoveries.
 - **Benchmark** [M1]: a reference portfolio, usually the market index.
 - **Beta** [M1]: an asset's sensitivity to the benchmark, $\operatorname{Cov}(R_i, R_m)/\operatorname{Var}(R_m)$. In a pair, the hedge ratio plays the same role for the two legs.
 - **Bid / ask / spread** [M1]: best price a buyer will pay / best price a seller will accept / their gap, which is a trading cost.
-- **Borrow fee** [M1]: what you pay the lender to keep a short position open.
+- **Bonferroni correction** [M6]: reject a test only when its p-value is below $\alpha/n$, where $n$ is the number of trials.
+- **Borrow fee** [M1]: what you pay the lender to keep a short position open. Module 6 charges it on the short notional.
+- **Break-even cost** [M6]: the trading cost, in basis points, that drives average net return to zero, with the borrow fee held fixed.
 - **Candidate pair** [M4]: the most correlated pair inside a cluster.
 - **Close-to-close** [M0]: returns measured from one day's closing price to the next day's.
 - **Cointegration** [M5]: two (or more) series are each non-stationary, but some linear combination of them is stationary. Correlation does not imply this.
@@ -24,10 +27,12 @@ Cumulative jargon glossary. Each module's lecture notes define their terms in co
 - **Correlation distance** [M4]: $1 - \mathrm{corr}$ between two return series, the distance used to build the dendrogram.
 - **Correlation time** [M2]: $-1/\ln\phi$ for an AR(1): how long its memory lasts.
 - **Data snooping** [M3]: choosing a rule because it worked on the same data used to judge it.
+- **Deflated Sharpe ratio** [M6]: a probability that an observed Sharpe ratio beats the expected best of $n$ noise trials (Bailey and López de Prado, 2014).
 - **Delisting / delisting return** [M1]: removal from an exchange (bankruptcy, merger, takeover) / the return from the last trade to what holders finally received, often missing from databases.
 - **Dendrogram** [M4]: the picture of a hierarchical clustering tree.
 - **Dividend / ex-dividend date** [M1]: cash paid per share / the first day a buyer no longer receives it, when the price drops by about the dividend.
 - **Dollar-neutral** [M1]: long and short positions have equal dollar size.
+- **Drawdown** [M6]: decline from a peak of the wealth curve to a later trough.
 - **Engle–Granger test** [M5]: regress one series on the other, then test the residual for a unit root with cointegration critical values (MacKinnon), which are stricter than ordinary ADF values.
 - **Ensemble** [M2]: many independent simulated paths of the same process.
 - **Equal-weight portfolio** [M1]: the same dollar amount in every asset, periodically rebalanced back to equal weights.
@@ -41,9 +46,11 @@ Cumulative jargon glossary. Each module's lecture notes define their terms in co
 - **Hedge ratio** [M5]: the coefficient $\beta$ in the cointegrating combination $y - \beta x$: how much of $x$ hedges one unit of $y$.
 - **Heteroskedasticity** [M2]: variance that changes over time (the opposite is homoskedasticity).
 - **Hierarchical clustering** [M4]: build a tree by successively merging the closest groups.
+- **Hold-out** [M6]: a sample locked away and touched once, at the end.
 - **Index** [M1]: a rule-based basket used as a benchmark (e.g. S&P 500); not directly tradable.
 - **Index reconstitution** [M1]: periodic changes to an index's membership.
 - **Integration order, $I(0)$ / $I(1)$** [M2]: how many differences are needed to make a series stationary. A random walk is $I(1)$; its differences are $I(0)$.
+- **In-sample** [M6]: fitting and evaluating a rule on the same data.
 - **k-means** [M4]: partition into $k$ clusters, each point nearer its own centre than the others.
 - **Kurtosis / excess kurtosis** [M1]: the fourth standardised moment, a measure of tail weight / kurtosis minus 3 (zero for a Gaussian).
 - **Law of One Price** [M3]: two claims on the same cash flows should trade at the same price; pairs trading bets on a soft version of this.
@@ -55,6 +62,7 @@ Cumulative jargon glossary. Each module's lecture notes define their terms in co
 - **Long / short** [M1]: own an asset and profit if it rises / borrow and sell it and profit if it falls.
 - **Look-ahead bias** [M0]: using information in a backtest that would not have been available at decision time.
 - **Market-neutral / beta-neutral** [M1]: the book's net sensitivity to the market is zero.
+- **Multiple testing** [M6]: the best of many tries looks better than one try. Bonferroni and Benjamini–Hochberg are two corrections.
 - **Nonsynchronous trading** [M1]: prices of different assets or markets recorded at different times, creating spurious lead–lag relations.
 - **Null hypothesis / p-value / significance level** [M2]: the default claim / how often data at least this extreme would occur if it were true / the rejection threshold.
 - **OHLCV** [M1]: open, high, low, close, volume; the contents of a daily price bar.
@@ -85,11 +93,13 @@ Cumulative jargon glossary. Each module's lecture notes define their terms in co
 - **Stock / share / equity; ticker** [M1]: a unit of ownership in a company; its trading symbol (e.g. KO).
 - **Stock split** [M1]: each share becomes $k$ shares at $1/k$ of the price.
 - **Survivorship bias** [M1]: testing only on assets that still exist today, silently dropping those that failed or disappeared.
+- **Target weight** [M6]: the fraction of capital a rule wants in an asset on a given day.
 - **Threshold rule / hysteresis** [M3]: open beyond an entry level, close only when back at an exit level, so the position does not flicker.
 - **Ticker change** [M1]: the same company trading under a new symbol (e.g. FB → META).
 - **Trading calendar** [M1]: the days and hours an exchange is open, including holidays and half-days.
 - **Trading day** [M0]: a day the exchange is open; about 252 per year in the US.
-- **Transaction costs** [M3]: the bid–ask spread, commissions and similar costs of trading. Not in the backtests before Module 6.
+- **Transaction costs** [M3]: the bid–ask spread, commissions and similar costs of trading. Module 6 charges them in the backtest.
+- **Turnover** [M6]: dollars traded per dollar of capital.
 - **Truncation test** [M1]: a look-ahead check; a causal signal's past values don't change when future data is removed.
 - **Type I / type II error; power** [M2]: false positive / false negative; the probability of rejecting a false null.
 - **Unit root** [M2]: $\phi = 1$ in an AR model: no pull back, so the series is a random walk.
@@ -99,5 +109,6 @@ Cumulative jargon glossary. Each module's lecture notes define their terms in co
 - **Volatility** [M1]: the standard deviation of returns, usually annualised.
 - **Volatility clustering** [M1]: large moves tend to be followed by large moves; volatility varies over time.
 - **Volatility drag** [M1]: compound growth falls short of the average simple return by about $\sigma^2/2$.
+- **Walk-forward** [M6]: fit on a past window, trade the next window, then roll forward.
 - **White noise** [M2]: uncorrelated shocks with mean 0 and constant variance.
 - **z-score** [M1]: a value minus a mean, divided by a standard deviation. Causal only when the mean and standard deviation use no future data.
