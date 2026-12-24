@@ -2,12 +2,12 @@
 
 [![CI](https://github.com/aaaalex-m/starb/actions/workflows/ci.yml/badge.svg)](https://github.com/aaaalex-m/starb/actions/workflows/ci.yml)
 
-A hands-on study project in **statistical arbitrage** (stat arb): trading many small, statistically favourable bets that the relative prices of related assets will revert, while staying roughly neutral to the overall market. It is written by a physicist learning finance and econometrics from scratch, and aims at understanding rather than trading. Every line of code, every formula and every piece of jargon should be explainable in an interview.
+A study project for **statistical arbitrage** (stat arb --> starb): trading statistically favourable bets with the belief that the relative prices of related assets will revert, while staying roughly neutral to the overall market. 
 
-Each module is three things:
+Each module has:
 
-1. **A notebook** (`modules/NN-topic/notebook.ipynb`, executed, with outputs) that simulates first, where the true answer is known, and then uses real market data.
-2. **Lecture notes** (`modules/NN-topic/lecture.md`): a step-by-step walkthrough of the module, with the maths (LaTeX, rendered by GitHub), the finance context, the exercises, and optional boxes for derivations, jargon and interview questions. A typeset PDF of each is kept outside the repository.
+1. **A notebook** (`modules/NN-topic/notebook.ipynb`, executed, with outputs) that simulates examples and then uses real market data.
+2. **Lecture notes** (`modules/NN-topic/lecture.md`): walkthroughs of the module, with the maths (LaTeX), the finance context, the exercises, and optional boxes for derivations, jargon and interview questions. 
 3. **Tested code** added to the `statarb` package (`src/statarb/`), with unit tests on synthetic data.
 
 A word on expectations: simple pairs strategies on liquid US stocks have mostly stopped making money after costs since the 2000s. A careful, honest negative result is the goal, not a suspiciously good backtest.
