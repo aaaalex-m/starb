@@ -1,4 +1,4 @@
-# starb — learning statistical arbitrage in Python
+# starb - statistical arbitrage in Python
 
 [![CI](https://github.com/aaaalex-m/starb/actions/workflows/ci.yml/badge.svg)](https://github.com/aaaalex-m/starb/actions/workflows/ci.yml)
 
@@ -10,11 +10,9 @@ Each module has:
 2. **Lecture notes** (`modules/NN-topic/lecture.md`): walkthroughs of the module, with the maths (LaTeX), the finance context, the exercises, and optional boxes for derivations, jargon and interview questions. 
 3. **Tested code** added to the `statarb` package (`src/statarb/`), with unit tests on synthetic data.
 
-A word on expectations: simple pairs strategies on liquid US stocks have mostly stopped making money after costs since the 2000s. A careful, honest negative result is the goal, not a suspiciously good backtest.
 
 ## Roadmap
 
-The main path has seven modules and ends at honest backtesting. A module's title links to its lecture notes once its folder exists on this branch. Module 1 spans two folders, so folder numbers run one ahead of module numbers from Module 2 on (`03-stats-toolkit` is Module 2).
 
 | # | Module | `statarb` code |
 |---|---|---|
@@ -67,6 +65,8 @@ Defined in [`src/statarb/universe.py`](src/statarb/universe.py) (see [Module 1, 
 | **U1** | SPY, the 11 sector ETFs, classic pairs (KO/PEP, XOM/CVX, EWA/EWC, GLD/GDX, V/MA, HD/LOW) | Low survivorship risk; XLRE (2015) and XLC (2018) have short histories | Modules 3 and 5 |
 | **U2** | `LARGE_CAP_100`: 100 large S&P 500 members as of November 2026 | Survivorship-biased by construction: chosen because they are large today | Modules 3, 4, 5 and 6 |
 | **U3** | Current S&P 500 plus sector ETFs, optionally filtered by point-in-time membership | Delisted members largely missing from Yahoo | Module 1 (survivorship and point-in-time membership) |
+
+
 
 ## Known data limitations
 
